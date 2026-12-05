@@ -1,4 +1,6 @@
+import { LIMITS } from '../constants/limits'
 import { supabase } from '../lib/supabase'
+import { resizeImage } from '../utils/resizeImage'
 import { PHOTO_BUCKET, withSignedUrls } from './photos'
 
 function check({ data, error }) {
@@ -167,10 +169,12 @@ export const deletePaymentOption = (id) => supabase.from('payment_options').dele
 
 const EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/svg+xml': 'svg' }
 
-// Uploads to a public bucket and returns its public URL.
+// Resizes large photos, uploads to a public bucket and returns its public URL.
 export async function uploadPublicImage(bucket, file) {
-  const path = `${crypto.randomUUID()}.${EXT[file.type] ?? 'jpg'}`
-  const { error } = await supabase.storage.from(bucket).upload(path, file, { contentType: file.type })
+  const img = await resizeImage(file)
+  if (img.size > LIMITS.imageMaxBytes) throw new Error('This image is still over 5 MB after resizing. Please choose a smaller one.')
+  const path = `${crypto.randomUUID()}.${EXT[img.type] ?? 'jpg'}`
+  const { error } = await supabase.storage.from(bucket).upload(path, img, { contentType: img.type })
   if (error) throw error
   return supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl
 }

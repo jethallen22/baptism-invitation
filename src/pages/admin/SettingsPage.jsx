@@ -1,9 +1,12 @@
 import { useState } from 'react'
 import { AdminHeader } from '../../components/layout/AdminLayout'
 import { Field } from '../../components/ui/Field'
+import { ImageDropzone } from '../../components/ui/ImageDropzone'
 import { ErrorState, LoadingState, Spinner } from '../../components/ui/States'
 import { friendlyError } from '../../helpers/errors'
+import { validateImageFile } from '../../helpers/validation'
 import { useAsync } from '../../hooks/useAsync'
+import { uploadPublicImage } from '../../services/admin'
 import { getEventSettings, updateEventSettings } from '../../services/event'
 
 const TEXT_FIELDS = [
@@ -30,6 +33,7 @@ function SettingsForm({ initial }) {
     reception_time: initial.reception_time?.slice(0, 5) ?? '',
   })
   const [state, setState] = useState({ busy: false, error: '', saved: false })
+  const [uploading, setUploading] = useState(false)
   const set = (k) => (e) => setV((s) => ({ ...s, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }))
   const setItem = (i, k) => (e) =>
     setV((s) => ({ ...s, schedule: s.schedule.map((item, j) => (j === i ? { ...item, [k]: e.target.value } : item)) }))
@@ -39,6 +43,21 @@ function SettingsForm({ initial }) {
       ;[next[i], next[i + d]] = [next[i + d], next[i]]
       return { ...s, schedule: next }
     })
+
+  async function onPortrait(file) {
+    const problem = validateImageFile(file)
+    if (problem) return setState({ busy: false, error: problem, saved: false })
+    setState({ busy: false, error: '', saved: false })
+    setUploading(true)
+    try {
+      const url = await uploadPublicImage('site-assets', file)
+      setV((s) => ({ ...s, portrait_url: url }))
+    } catch (err) {
+      setState({ busy: false, error: friendlyError(err, 'Upload failed.'), saved: false })
+    } finally {
+      setUploading(false)
+    }
+  }
 
   async function onSubmit(e) {
     e.preventDefault()
@@ -53,6 +72,7 @@ function SettingsForm({ initial }) {
     try {
       await updateEventSettings({
         ...payload,
+        portrait_url: v.portrait_url || null,
         birth_date: v.birth_date || null,
         baptism_date: v.baptism_date,
         baptism_time: v.baptism_time || null,
@@ -68,6 +88,19 @@ function SettingsForm({ initial }) {
 
   return (
     <form onSubmit={onSubmit} className="max-w-3xl space-y-10" noValidate>
+      <section className="card space-y-5 p-6">
+        <h2 className="text-2xl">Celebrant portrait</h2>
+        <ImageDropzone
+          label="Portrait"
+          optional
+          hint="JPG, PNG or WebP. Large photos are resized automatically. Shown on the homepage and invitations."
+          value={v.portrait_url}
+          uploading={uploading}
+          onFile={onPortrait}
+          onRemove={() => setV((s) => ({ ...s, portrait_url: '' }))}
+        />
+      </section>
+
       <section className="card space-y-5 p-6">
         <h2 className="text-2xl">Dates</h2>
         <div className="grid gap-5 sm:grid-cols-2">
@@ -117,7 +150,7 @@ function SettingsForm({ initial }) {
       </section>
 
       <div className="sticky bottom-4 flex items-center gap-4 rounded-2xl border border-beige bg-ivory/95 p-4 backdrop-blur">
-        <button type="submit" className="btn btn-primary" disabled={state.busy}>{state.busy ? <Spinner /> : 'Save settings'}</button>
+        <button type="submit" className="btn btn-primary" disabled={state.busy || uploading}>{state.busy ? <Spinner /> : 'Save settings'}</button>
         {state.error && <p role="alert" className="text-sm text-danger">{state.error}</p>}
         {state.saved && <p role="status" className="text-sm text-sage-deep">Saved — the site is updated.</p>}
       </div>

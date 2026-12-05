@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 dropdb --if-exists baptism_test && createdb baptism_test
-for f in tests/supabase_stub.sql migrations/0001_schema.sql migrations/0002_rls.sql migrations/0003_functions.sql migrations/0004_storage.sql migrations/0005_drop_dietary.sql migrations/0006_drop_gift_price.sql seed.sql; do
+for f in tests/supabase_stub.sql migrations/0001_schema.sql migrations/0002_rls.sql migrations/0003_functions.sql migrations/0004_storage.sql migrations/0005_drop_dietary.sql migrations/0006_drop_gift_price.sql migrations/0007_portrait_url.sql seed.sql; do
   psql -d baptism_test -v ON_ERROR_STOP=1 -q -f "$f"
 done
 psql -d baptism_test -v ON_ERROR_STOP=1 -q -f tests/smoke_test.sql

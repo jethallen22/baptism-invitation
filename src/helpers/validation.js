@@ -51,6 +51,8 @@ export function validateGodparentRsvp(values) {
 export function validateImageFile(file, maxBytes = LIMITS.imageMaxBytes) {
   if (!file) return 'Please choose an image.'
   if (!LIMITS.imageTypes.includes(file.type)) return 'Use a JPG, PNG or WebP image.'
-  if (file.size > maxBytes) return `Image must be under ${Math.round(maxBytes / 1024 / 1024)} MB.`
+  // JPEG/WebP get resized before upload, so they may start larger.
+  const cap = ['image/jpeg', 'image/webp'].includes(file.type) ? Math.max(maxBytes, LIMITS.imageSourceMaxBytes) : maxBytes
+  if (file.size > cap) return `Image must be under ${Math.round(cap / 1024 / 1024)} MB.`
   return null
 }
