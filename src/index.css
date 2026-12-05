@@ -412,3 +412,68 @@ html.lenis body {
     animation: none;
   }
 }
+
+/* ── Admin dashboard: one-time draw-in when the overview loads (transform/opacity/clip-path only) ──
+   Each card sets --viz-delay; marks inside start ~160ms after their card so the card lands first. */
+@keyframes viz-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes viz-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes viz-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes viz-wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes viz-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+.viz-rise {
+  animation: viz-rise 560ms var(--ease-out-strong) var(--viz-delay, 0ms) backwards;
+}
+.viz-draw {
+  stroke-dasharray: 1;
+  animation: viz-draw 1100ms var(--ease-in-out-strong) calc(var(--viz-delay, 0ms) + 160ms) backwards;
+}
+.viz-fade {
+  animation: fade 600ms ease-out calc(var(--viz-delay, 0ms) + 900ms) backwards;
+}
+.viz-grow {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: viz-grow 640ms var(--ease-out-strong) calc(var(--viz-delay, 0ms) + 160ms + var(--i-delay, 0ms)) backwards;
+}
+.viz-wipe {
+  animation: viz-wipe 900ms var(--ease-in-out-strong) calc(var(--viz-delay, 0ms) + 160ms) backwards;
+}
+.viz-fill {
+  transform-origin: 0 50%;
+  animation: viz-fill 900ms var(--ease-out-strong) calc(var(--viz-delay, 0ms) + 160ms) backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  /* no delays either: everything is simply there */
+  .viz-rise,
+  .viz-draw,
+  .viz-fade,
+  .viz-grow,
+  .viz-wipe,
+  .viz-fill {
+    animation: none;
+  }
+}

@@ -36,7 +36,6 @@ export function validateGuestRsvp(values, { maxAttendees }) {
       const missing = names.length < count - 1 || names.some((n) => !n?.trim())
       if (missing) errors.additionalGuests = 'Please enter the name of each additional guest.'
     }
-    if ((values.dietaryRestrictions?.length ?? 0) > LIMITS.dietaryMax) errors.dietaryRestrictions = 'Too long.'
   }
   return errors
 }

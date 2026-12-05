@@ -3,6 +3,7 @@ import { AdminHeader } from '../../components/layout/AdminLayout'
 import { CopyButton } from '../../components/ui/CopyButton'
 import { Dialog } from '../../components/ui/Dialog'
 import { Field } from '../../components/ui/Field'
+import { ImageDropzone } from '../../components/ui/ImageDropzone'
 import { EmptyState, ErrorState, LoadingState, Spinner } from '../../components/ui/States'
 import { StatusBadge } from '../../components/ui/StatusBadge'
 import { GODPARENT_STATUS } from '../../constants/statuses'
@@ -28,23 +29,24 @@ function GodparentForm({ godparent, onSaved, onCancel }) {
     contact_number: godparent?.contact_number ?? '',
     personal_message: godparent?.personal_message ?? '',
     portrait_url: godparent?.portrait_url ?? '',
-    show_on_site: godparent?.show_on_site ?? true,
     invitation_status: godparent?.invitation_status ?? 'pending',
   })
   const [state, setState] = useState({ busy: false, error: '' })
-  const set = (k) => (e) => setValues((v) => ({ ...v, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }))
+  const [uploading, setUploading] = useState(false)
+  const set = (k) => (e) => setValues((v) => ({ ...v, [k]: e.target.value }))
 
-  async function onPortrait(e) {
-    const file = e.target.files?.[0]
+  async function onPortrait(file) {
     const problem = validateImageFile(file)
     if (problem) return setState({ busy: false, error: problem })
-    setState({ busy: true, error: '' })
+    setState({ busy: false, error: '' })
+    setUploading(true)
     try {
       const url = await uploadPublicImage('site-assets', file)
       setValues((v) => ({ ...v, portrait_url: url }))
-      setState({ busy: false, error: '' })
     } catch (err) {
       setState({ busy: false, error: friendlyError(err, 'Upload failed.') })
+    } finally {
+      setUploading(false)
     }
   }
 
@@ -58,7 +60,6 @@ function GodparentForm({ godparent, onSaved, onCancel }) {
       contact_number: values.contact_number.trim() || null,
       personal_message: values.personal_message.trim() || null,
       portrait_url: values.portrait_url || null,
-      show_on_site: values.show_on_site,
     }
     try {
       if (!godparent) await createGodparentInvitation(record)
@@ -85,17 +86,15 @@ function GodparentForm({ godparent, onSaved, onCancel }) {
       <Field label="Personal message" optional hint="Shown on their invitation as a handwritten-style letter.">
         <textarea value={values.personal_message} onChange={set('personal_message')} maxLength={2000} rows={5} />
       </Field>
-      <div>
-        <p className="field-label">Portrait <span className="font-normal text-muted">(optional, shown on the homepage)</span></p>
-        <div className="flex items-center gap-4">
-          {values.portrait_url && <img src={values.portrait_url} alt="" className="size-16 rounded-full object-cover" />}
-          <input type="file" accept="image/jpeg,image/png,image/webp" onChange={onPortrait} className="text-sm" aria-label="Upload portrait" />
-        </div>
-      </div>
-      <label className="flex min-h-11 items-center gap-3 text-sm">
-        <input type="checkbox" checked={values.show_on_site} onChange={set('show_on_site')} className="size-4 accent-navy" />
-        Show on the homepage “Meet our godparents” section
-      </label>
+      <ImageDropzone
+        label="Portrait"
+        optional
+        hint="JPG, PNG or WebP, under 5 MB"
+        value={values.portrait_url}
+        uploading={uploading}
+        onFile={onPortrait}
+        onRemove={() => setValues((v) => ({ ...v, portrait_url: '' }))}
+      />
       {godparent?.rsvp && (
         <Field label="Response">
           <select value={values.invitation_status} onChange={set('invitation_status')}>
@@ -107,7 +106,7 @@ function GodparentForm({ godparent, onSaved, onCancel }) {
       {state.error && <p role="alert" className="text-sm text-danger">{state.error}</p>}
       <div className="flex justify-end gap-3">
         <button type="button" className="btn btn-ghost" onClick={onCancel}>Cancel</button>
-        <button type="submit" className="btn btn-primary" disabled={state.busy}>
+        <button type="submit" className="btn btn-primary" disabled={state.busy || uploading}>
           {state.busy ? <Spinner /> : godparent ? 'Save changes' : 'Create invitation'}
         </button>
       </div>
@@ -179,7 +178,7 @@ export function GodparentsPage() {
                   )}
                   <div>
                     <p className="font-serif text-2xl text-navy">{g.godparent_name}</p>
-                    <p className="font-mono text-xs text-muted">{formatCode(g.invitation_code)}{g.show_on_site ? '' : ' · hidden on site'}</p>
+                    <p className="font-mono text-xs text-muted">{formatCode(g.invitation_code)}</p>
                   </div>
                 </div>
                 <StatusBadge status={g.invitation_status} map={GODPARENT_STATUS} />

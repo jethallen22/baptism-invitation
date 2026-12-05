@@ -15,7 +15,6 @@ function initialValues(invitation) {
     attendanceStatus: r?.attendance_status ?? '',
     attendeeCount: r?.attendee_count || 1,
     additionalGuests: r?.additional_guest_names ?? [],
-    dietaryRestrictions: r?.dietary_restrictions ?? '',
     message: r?.message ?? '',
   }
 }
@@ -148,9 +147,6 @@ export function GuestRsvpForm({ invitation, onSubmitted }) {
               )}
             </fieldset>
           )}
-          <Field label="Dietary restrictions" optional error={errors.dietaryRestrictions}>
-            <input value={values.dietaryRestrictions} onChange={set('dietaryRestrictions')} maxLength={LIMITS.dietaryMax} />
-          </Field>
         </div>
       )}
 

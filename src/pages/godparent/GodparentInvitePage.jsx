@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { EventDetails } from '../../components/event/EventDetails'
+import { CelebrantPortrait } from '../../components/invitation/CelebrantPortrait'
 import { Confirmation } from '../../components/invitation/Confirmation'
 import { InvitationCard } from '../../components/invitation/InvitationCard'
 import { PageShell } from '../../components/layout/PageShell'
@@ -44,6 +45,7 @@ export function GodparentInvitePage() {
       <div className="mx-auto max-w-3xl">
         <InvitationCard>
           <p className="eyebrow">For {invitation.godparent_name}</p>
+          <CelebrantPortrait event={event} showName className="mt-8" />
           <h1 className="mx-auto mt-5 max-w-xl text-5xl sm:text-6xl">
             Would You Be Part of His Journey of Faith?
           </h1>

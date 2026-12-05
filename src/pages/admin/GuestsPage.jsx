@@ -30,7 +30,6 @@ const CSV_COLUMNS = [
   { label: 'Additional guests', value: (g) => g.rsvp?.additional_guest_names },
   { label: 'Email', value: (g) => g.email },
   { label: 'Contact number', value: (g) => g.contact_number },
-  { label: 'Dietary restrictions', value: (g) => g.rsvp?.dietary_restrictions },
   { label: 'Message', value: (g) => g.rsvp?.message },
   { label: 'Reference', value: (g) => g.rsvp?.reference_number },
   { label: 'Code', value: (g) => formatCode(g.invitation_code) },
@@ -48,7 +47,6 @@ function GuestForm({ guest, onSaved, onCancel }) {
     notes: guest?.notes ?? '',
     attendee_count: guest?.rsvp?.attendee_count ?? 0,
     additional_guest_names: guest?.rsvp?.additional_guest_names?.join('\n') ?? '',
-    dietary_restrictions: guest?.rsvp?.dietary_restrictions ?? '',
   })
   const [state, setState] = useState({ busy: false, error: '' })
   const set = (k) => (e) => setValues((v) => ({ ...v, [k]: e.target.value }))
@@ -79,7 +77,6 @@ function GuestForm({ guest, onSaved, onCancel }) {
             additional_guest_names: attending
               ? values.additional_guest_names.split('\n').map((s) => s.trim()).filter(Boolean)
               : [],
-            dietary_restrictions: values.dietary_restrictions.trim() || null,
           })
         }
       }
@@ -121,9 +118,6 @@ function GuestForm({ guest, onSaved, onCancel }) {
               </Field>
               <Field label="Additional guests" hint="One name per line.">
                 <textarea value={values.additional_guest_names} onChange={set('additional_guest_names')} />
-              </Field>
-              <Field label="Dietary restrictions" optional>
-                <input value={values.dietary_restrictions} onChange={set('dietary_restrictions')} />
               </Field>
             </>
           )}
@@ -293,7 +287,6 @@ export function GuestsPage() {
                 <dt className="text-muted">Respondent</dt><dd>{viewing.rsvp.respondent_name}</dd>
                 <dt className="text-muted">Attendees</dt><dd>{viewing.rsvp.attendee_count}</dd>
                 <dt className="text-muted">Guests</dt><dd>{viewing.rsvp.additional_guest_names.join(', ') || '—'}</dd>
-                <dt className="text-muted">Dietary</dt><dd>{viewing.rsvp.dietary_restrictions || '—'}</dd>
                 <dt className="text-muted">Message</dt><dd className="whitespace-pre-line">{viewing.rsvp.message || '—'}</dd>
                 <dt className="text-muted">Reference</dt><dd className="font-mono">{viewing.rsvp.reference_number}</dd>
               </>

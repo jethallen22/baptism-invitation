@@ -35,15 +35,15 @@ insert into public.event_settings (
 )
 on conflict (id) do nothing;
 
-insert into public.gift_items (name, description, category, price, sort_order)
+insert into public.gift_items (name, description, category, sort_order)
 select * from (values
-  ('Organic Swaddle Set', 'Soft muslin swaddles for naps and cuddles.', 'Baby Essentials', 1800.00, 1),
-  ('Baby Carrier', 'An ergonomic carrier for walks together.', 'Baby Essentials', 4500.00, 2),
-  ('Linen Romper Set', 'Breathable rompers, 6–12 months.', 'Clothing', 1500.00, 3),
-  ('Wooden Stacking Rings', 'A classic first toy for little hands.', 'Toys & Learning', 900.00, 4),
-  ('Children''s Bible Storybook', 'Illustrated stories to read together at bedtime.', 'Books', 1200.00, 5),
-  ('Engraved Keepsake Box', 'For his baptism candle, shell and first mementos.', 'Keepsakes', 2200.00, 6)
-) as v(name, description, category, price, sort_order)
+  ('Organic Swaddle Set', 'Soft muslin swaddles for naps and cuddles.', 'Baby Essentials', 1),
+  ('Baby Carrier', 'An ergonomic carrier for walks together.', 'Baby Essentials', 2),
+  ('Linen Romper Set', 'Breathable rompers, 6–12 months.', 'Clothing', 3),
+  ('Wooden Stacking Rings', 'A classic first toy for little hands.', 'Toys & Learning', 4),
+  ('Children''s Bible Storybook', 'Illustrated stories to read together at bedtime.', 'Books', 5),
+  ('Engraved Keepsake Box', 'For his baptism candle, shell and first mementos.', 'Keepsakes', 6)
+) as v(name, description, category, sort_order)
 where not exists (select 1 from public.gift_items);
 
 insert into public.payment_options (payment_method, account_name, qr_image_url, instructions, sort_order)

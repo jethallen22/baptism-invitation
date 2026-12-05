@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { EventDetails } from '../../components/event/EventDetails'
+import { CelebrantPortrait } from '../../components/invitation/CelebrantPortrait'
 import { Confirmation } from '../../components/invitation/Confirmation'
 import { InvitationCard } from '../../components/invitation/InvitationCard'
 import { PageShell } from '../../components/layout/PageShell'
@@ -43,6 +44,7 @@ export function GuestInvitePage() {
         <InvitationCard>
           <p className="font-script text-4xl text-gold sm:text-5xl">Dear {invitation.guest_name},</p>
           <p className="eyebrow mt-6">Together with our families</p>
+          <CelebrantPortrait event={event} className="mt-8" />
           <h1 className="mt-4 text-5xl sm:text-7xl">{event.baby_full_name}</h1>
           <p className="mx-auto mt-5 max-w-lg text-lg text-muted">
             {event.event_description}

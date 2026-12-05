@@ -23,7 +23,7 @@ export function InvitationPaths() {
     'group relative flex min-h-[420px] flex-col justify-between overflow-hidden rounded-[24px] p-8 transition-transform duration-300 ease-[var(--ease-out-strong)] sm:p-10 [@media(hover:hover)]:hover:-translate-y-1'
 
   return (
-    <section ref={root} id="rsvp" aria-labelledby="rsvp-title" className="relative z-10 bg-paper px-5 py-28 sm:px-8 lg:py-36">
+    <section ref={root} id="rsvp" aria-labelledby="rsvp-title" className="relative z-10 bg-ivory px-5 py-28 sm:px-8 lg:py-36">
       <div className="mx-auto max-w-6xl">
         <div className="text-center">
           <p data-eyebrow className="eyebrow">Invitation & RSVP</p>

@@ -27,32 +27,55 @@ async function count(table, filter) {
   return n ?? 0
 }
 
+export const PHOTO_TREND_DAYS = 14
+
 export async function getOverview() {
-  const [guestInvites, guestRsvps, declined, pending, godparentInvites, godparentsAccepted, photos, rsvpRows, gifts] =
-    await Promise.all([
-      count('guest_invitations'),
-      count('guest_rsvps'),
-      count('guest_invitations', (q) => q.eq('invitation_status', 'declined')),
-      count('guest_invitations', (q) => q.eq('invitation_status', 'pending')),
-      count('godparent_invitations'),
-      count('godparent_invitations', (q) => q.eq('invitation_status', 'accepted')),
-      count('photobooth_photos'),
-      supabase.from('guest_rsvps').select('attendee_count').eq('attendance_status', 'attending').then(check),
-      supabase.from('gift_items').select('gift_status').then(check),
-    ])
-  const giftStatus = { available: 0, reserved: 0, fulfilled: 0 }
-  gifts.forEach((g) => (giftStatus[g.gift_status] += 1))
-  return {
+  const photosSince = new Date(Date.now() - PHOTO_TREND_DAYS * 86_400_000).toISOString()
+  const [
     guestInvites,
-    guestRsvps,
-    confirmedAttendees: rsvpRows.reduce((sum, r) => sum + r.attendee_count, 0),
     declined,
     pending,
     godparentInvites,
     godparentsAccepted,
+    godparentsDeclined,
     photos,
+    rsvps,
+    recentPhotos,
+    gifts,
+  ] = await Promise.all([
+    count('guest_invitations'),
+    count('guest_invitations', (q) => q.eq('invitation_status', 'declined')),
+    count('guest_invitations', (q) => q.eq('invitation_status', 'pending')),
+    count('godparent_invitations'),
+    count('godparent_invitations', (q) => q.eq('invitation_status', 'accepted')),
+    count('godparent_invitations', (q) => q.eq('invitation_status', 'declined')),
+    count('photobooth_photos'),
+    supabase
+      .from('guest_rsvps')
+      .select('id, respondent_name, attendance_status, attendee_count, submitted_at')
+      .order('submitted_at', { ascending: false })
+      .then(check),
+    supabase.from('photobooth_photos').select('created_at').gte('created_at', photosSince).then(check),
+    supabase.from('gift_items').select('gift_status').then(check),
+  ])
+  const giftStatus = { available: 0, reserved: 0, fulfilled: 0 }
+  gifts.forEach((g) => (giftStatus[g.gift_status] += 1))
+  return {
+    guestInvites,
+    guestRsvps: rsvps.length,
+    confirmedAttendees: rsvps.reduce((sum, r) => sum + (r.attendance_status === 'attending' ? r.attendee_count : 0), 0),
+    attending: rsvps.filter((r) => r.attendance_status === 'attending').length,
+    declined,
+    pending,
+    rsvps,
+    godparentInvites,
+    godparentsAccepted,
+    godparentsDeclined,
+    photos,
+    recentPhotoDates: recentPhotos.map((p) => p.created_at),
     giftStatus,
     giftTotal: gifts.length,
+    fetchedAt: new Date(),
   }
 }
 

@@ -2,12 +2,13 @@ import { useState } from 'react'
 import { AdminHeader } from '../../components/layout/AdminLayout'
 import { Dialog } from '../../components/ui/Dialog'
 import { Field } from '../../components/ui/Field'
+import { ImageDropzone } from '../../components/ui/ImageDropzone'
 import { Photo } from '../../components/ui/Photo'
 import { EmptyState, ErrorState, LoadingState, Spinner } from '../../components/ui/States'
 import { StatusBadge } from '../../components/ui/StatusBadge'
 import { GIFT_CATEGORIES, GIFT_STATUS } from '../../constants/statuses'
 import { friendlyError } from '../../helpers/errors'
-import { formatDateTime, formatPrice } from '../../helpers/format'
+import { formatDateTime } from '../../helpers/format'
 import { validateImageFile } from '../../helpers/validation'
 import { useAsync } from '../../hooks/useAsync'
 import { deleteGift, listContributions, saveGift, updateContribution, uploadPublicImage } from '../../services/admin'
@@ -18,26 +19,27 @@ function GiftForm({ gift, onSaved, onCancel }) {
     name: gift?.name ?? '',
     description: gift?.description ?? '',
     category: gift?.category ?? GIFT_CATEGORIES[0],
-    price: gift?.price ?? '',
     product_url: gift?.product_url ?? '',
     image_url: gift?.image_url ?? '',
     gift_status: gift?.gift_status ?? 'available',
     sort_order: gift?.sort_order ?? 0,
   })
   const [state, setState] = useState({ busy: false, error: '' })
+  const [uploading, setUploading] = useState(false)
   const set = (k) => (e) => setV((s) => ({ ...s, [k]: e.target.value }))
 
-  async function onImage(e) {
-    const file = e.target.files?.[0]
+  async function onImage(file) {
     const problem = validateImageFile(file)
     if (problem) return setState({ busy: false, error: problem })
-    setState({ busy: true, error: '' })
+    setState({ busy: false, error: '' })
+    setUploading(true)
     try {
       const url = await uploadPublicImage('gift-images', file)
       setV((s) => ({ ...s, image_url: url }))
-      setState({ busy: false, error: '' })
     } catch (err) {
       setState({ busy: false, error: friendlyError(err, 'Upload failed.') })
+    } finally {
+      setUploading(false)
     }
   }
 
@@ -51,7 +53,6 @@ function GiftForm({ gift, onSaved, onCancel }) {
         name: v.name.trim(),
         description: v.description.trim() || null,
         category: v.category,
-        price: v.price === '' ? null : Number(v.price),
         product_url: v.product_url.trim() || null,
         image_url: v.image_url || null,
         gift_status: v.gift_status,
@@ -76,21 +77,24 @@ function GiftForm({ gift, onSaved, onCancel }) {
             {Object.entries(GIFT_STATUS).map(([k, s]) => <option key={k} value={k}>{s.label}</option>)}
           </select>
         </Field>
-        <Field label="Price (PHP)" optional><input type="number" min={0} step="1" value={v.price} onChange={set('price')} /></Field>
+      </div>
+      <div className="grid gap-5 sm:grid-cols-[1fr_7rem]">
+        <Field label="Product link" optional><input type="url" value={v.product_url} onChange={set('product_url')} placeholder="https://" /></Field>
         <Field label="Sort order"><input type="number" value={v.sort_order} onChange={set('sort_order')} /></Field>
       </div>
-      <Field label="Product link" optional><input type="url" value={v.product_url} onChange={set('product_url')} placeholder="https://" /></Field>
-      <div>
-        <p className="field-label">Image <span className="font-normal text-muted">(JPG, PNG or WebP, under 5 MB)</span></p>
-        <div className="flex items-center gap-4">
-          {v.image_url && <img src={v.image_url} alt="" className="size-16 rounded-lg object-cover" />}
-          <input type="file" accept="image/jpeg,image/png,image/webp" onChange={onImage} className="text-sm" aria-label="Upload gift image" />
-        </div>
-      </div>
+      <ImageDropzone
+        label="Image"
+        optional
+        hint="JPG, PNG or WebP, under 5 MB"
+        value={v.image_url}
+        uploading={uploading}
+        onFile={onImage}
+        onRemove={() => setV((s) => ({ ...s, image_url: '' }))}
+      />
       {state.error && <p role="alert" className="text-sm text-danger">{state.error}</p>}
       <div className="flex justify-end gap-3">
         <button type="button" className="btn btn-ghost" onClick={onCancel}>Cancel</button>
-        <button type="submit" className="btn btn-primary" disabled={state.busy}>{state.busy ? <Spinner /> : 'Save gift'}</button>
+        <button type="submit" className="btn btn-primary" disabled={state.busy || uploading}>{state.busy ? <Spinner /> : 'Save gift'}</button>
       </div>
     </form>
   )
@@ -143,7 +147,7 @@ export function GiftsAdminPage() {
                   <p className="truncate font-serif text-xl text-navy">{g.name}</p>
                   <StatusBadge status={g.gift_status} map={GIFT_STATUS} />
                 </div>
-                <p className="text-xs text-muted">{g.category}{g.price != null ? ` · ${formatPrice(g.price)}` : ''}</p>
+                <p className="text-xs text-muted">{g.category}</p>
                 <div className="mt-3 flex gap-2">
                   <button type="button" className="btn btn-ghost btn-sm" onClick={() => setEditing(g)}>Edit</button>
                   <button type="button" className="btn btn-danger btn-sm" onClick={() => remove(g)}>Delete</button>

@@ -1,7 +1,6 @@
 import { Photo } from '../../components/ui/Photo'
 import { StatusBadge } from '../../components/ui/StatusBadge'
 import { GIFT_STATUS } from '../../constants/statuses'
-import { formatPrice } from '../../helpers/format'
 
 export function GiftCard({ gift, onChoose }) {
   const available = gift.gift_status === 'available'
@@ -21,7 +20,6 @@ export function GiftCard({ gift, onChoose }) {
         <h3 className="mt-3 text-2xl">{gift.name}</h3>
         {gift.description && <p className="mt-1 text-sm text-muted">{gift.description}</p>}
         <div className="mt-auto flex flex-wrap items-center gap-3 pt-5">
-          {gift.price != null && <span className="font-serif text-xl text-navy">{formatPrice(gift.price)}</span>}
           <span className="flex-1" />
           {gift.product_url && (
             <a href={gift.product_url} target="_blank" rel="noreferrer noopener" className="btn btn-ghost btn-sm">

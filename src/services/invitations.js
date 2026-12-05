@@ -18,7 +18,6 @@ export const submitGuestRsvp = (token, v) =>
     p_attendee_count: v.attendanceStatus === 'attending' ? Number(v.attendeeCount) : 0,
     p_additional_guest_names:
       v.attendanceStatus === 'attending' ? v.additionalGuests.slice(0, Number(v.attendeeCount) - 1) : [],
-    p_dietary_restrictions: v.dietaryRestrictions || null,
     p_message: v.message || null,
   })
 
@@ -33,5 +32,3 @@ export const submitGodparentRsvp = (token, v) =>
     p_response_status: v.responseStatus,
     p_message: v.message || null,
   })
-
-export const getPublicGodparents = () => rpc('get_public_godparents', {})

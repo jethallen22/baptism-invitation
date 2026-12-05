@@ -11,7 +11,6 @@ import { Celebration } from './sections/Celebration'
 import { Closing } from './sections/Closing'
 import { DayToRemember } from './sections/DayToRemember'
 import { GiftPreview } from './sections/GiftPreview'
-import { Godparents } from './sections/Godparents'
 import { Hero } from './sections/Hero'
 import { InvitationPaths } from './sections/InvitationPaths'
 import { LittleBlessing } from './sections/LittleBlessing'
@@ -67,7 +66,6 @@ export function HomePage() {
         <LittleBlessing event={event} />
         <Celebration event={event} />
         <DayToRemember event={event} />
-        <Godparents />
         <InvitationPaths />
         <GiftPreview />
         <Closing event={event} />

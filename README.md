@@ -8,7 +8,7 @@ An invitation site for our son's baptism: a motion-led homepage, private guest a
 
 | Route | What it is |
 | --- | --- |
-| `/` | Homepage: hero, our little blessing, the celebration, a day to remember, godparents, RSVP paths, gift preview, closing |
+| `/` | Homepage: hero, our little blessing, the celebration, a day to remember, RSVP paths, gift preview, closing |
 | `/invite`, `/invite/:token` | Guest RSVP, opened from a personal link or by entering the invitation code |
 | `/godparent`, `/godparent/:token` | Godparent invitation (accept or decline) |
 | `/photobooth`, `/photobooth/gallery` | Camera booth with countdown and frames; gallery of approved photos |
@@ -23,7 +23,9 @@ An invitation site for our son's baptism: a motion-led homepage, private guest a
    2. `supabase/migrations/0002_rls.sql`: row-level security and grants
    3. `supabase/migrations/0003_functions.sql`: the rate-limited RPCs guests call
    4. `supabase/migrations/0004_storage.sql`: storage buckets and policies
-   5. `supabase/seed.sql`: placeholder event details, sample gifts, payment placeholders, one sample guest and one sample godparent invitation
+   5. `supabase/migrations/0005_drop_dietary.sql`: removes the dietary restrictions field from RSVPs
+   6. `supabase/migrations/0006_drop_gift_price.sql`: removes prices from gift items
+   7. `supabase/seed.sql`: placeholder event details, sample gifts, payment placeholders, one sample guest and one sample godparent invitation
 3. **Create the admin account.** In **Authentication → Users → Add user**, enter your email and a strong password and tick *Auto confirm*. Then run this in the SQL Editor:
    ```sql
    insert into public.admins (user_id)
@@ -49,7 +51,6 @@ Sign in at `http://localhost:5173/admin/login`.
 
 - **Event details:** Admin → Event Settings covers names, dates, venues, map links, verse, dress code, schedule and photo auto-approve.
 - **Invitations:** in Admin → Guests or Godparents, click **New invitation**. Each invitation gets a private link and an 8-character code. Send them with **Copy link** or **Copy message**. Delete the two sample invitations from the seed before sending real ones.
-- **Godparents on the homepage:** upload a portrait on the godparent's invitation and tick *Show on the homepage*.
 - **Gifts and payments:** use Admin → Gifts and Admin → Payments, and upload your real GCash and bank QR images there. The seed uses a labelled placeholder (`public/images/qr-placeholder.svg`). It is not a working QR code, and no account details are invented.
 - **Photos:** the homepage uses artistic SVG stand-ins. Put your photos in `public/images/` (JPG or WebP, about 2000px on the long edge) and update the paths in `src/constants/siteImages.js`.
 - **Share preview:** messaging apps ignore SVG previews. Export `public/images/og-image.svg` (or a photo) as a 1200×630 JPG and point `og:image` in `index.html` at it.

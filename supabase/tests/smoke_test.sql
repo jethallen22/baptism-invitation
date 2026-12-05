@@ -32,25 +32,24 @@ select public.get_guest_invitation(lower(substr(:'gcode',1,4)) || '-' || lower(s
 
 -- validation failures
 do $$ begin
-  begin perform public.submit_guest_rsvp(current_setting('t.g'), 'A', 'bad', '0917 000 0000', 'attending', 1, '{}', null, null);
+  begin perform public.submit_guest_rsvp(current_setting('t.g'), 'A', 'bad', '0917 000 0000', 'attending', 1, '{}', null);
     raise exception 'FAIL: bad email accepted';
   exception when sqlstate '22023' then raise notice 'ok: %', sqlerrm; end;
-  begin perform public.submit_guest_rsvp(current_setting('t.g'), 'A', 'a@b.co', '0917 000 0000', 'attending', 5, '{}', null, null);
+  begin perform public.submit_guest_rsvp(current_setting('t.g'), 'A', 'a@b.co', '0917 000 0000', 'attending', 5, '{}', null);
     raise exception 'FAIL: over max accepted';
   exception when sqlstate '22023' then raise notice 'ok: %', sqlerrm; end;
-  begin perform public.submit_guest_rsvp(current_setting('t.g'), 'A', 'a@b.co', '0917 000 0000', 'attending', 2, '{}', null, null);
+  begin perform public.submit_guest_rsvp(current_setting('t.g'), 'A', 'a@b.co', '0917 000 0000', 'attending', 2, '{}', null);
     raise exception 'FAIL: missing guest names accepted';
   exception when sqlstate '22023' then raise notice 'ok: %', sqlerrm; end;
-  begin perform public.submit_guest_rsvp('wrongtoken', 'A', 'a@b.co', '0917 000 0000', 'declined', 0, '{}', null, null);
+  begin perform public.submit_guest_rsvp('wrongtoken', 'A', 'a@b.co', '0917 000 0000', 'declined', 0, '{}', null);
     raise exception 'FAIL: wrong token accepted';
   exception when sqlstate 'P0002' then raise notice 'ok: %', sqlerrm; end;
 end $$;
 -- happy path + update keeps same reference, no duplicate
-select public.submit_guest_rsvp(:'gtoken', 'Ana Cruz', 'Ana@Example.com', '+63 917 000 0000', 'attending', 2, array['Ben Cruz'], 'No nuts', 'See you!') ->> 'reference_number' as ref1 \gset
-select public.submit_guest_rsvp(:'gtoken', 'Ana Cruz', 'ana@example.com', '+63 917 000 0000', 'declined', 0, '{}', 'ignored', 'Sorry') ->> 'reference_number' as ref2 \gset
+select public.submit_guest_rsvp(:'gtoken', 'Ana Cruz', 'Ana@Example.com', '+63 917 000 0000', 'attending', 2, array['Ben Cruz'], 'See you!') ->> 'reference_number' as ref1 \gset
+select public.submit_guest_rsvp(:'gtoken', 'Ana Cruz', 'ana@example.com', '+63 917 000 0000', 'declined', 0, '{}', 'Sorry') ->> 'reference_number' as ref2 \gset
 select :'ref1' = :'ref2' as same_reference, :'ref1' ~ '^RSVP-[A-Z2-9]{6}$' as ref_format;
-select public.get_guest_invitation(:'gtoken')->'rsvp'->>'attendance_status' as now_status,
-       public.get_guest_invitation(:'gtoken')->'rsvp'->>'dietary_restrictions' as dietary_cleared;
+select public.get_guest_invitation(:'gtoken')->'rsvp'->>'attendance_status' as now_status;
 
 -- godparent
 select public.submit_godparent_rsvp(:'ptoken', 'Sam', 'sam@example.com', '09170000000', 'accepted', 'Honored') ->> 'reference_number' ~ '^GP-' as gp_ok;

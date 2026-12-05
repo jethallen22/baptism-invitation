@@ -53,13 +53,6 @@ export function formatCode(code) {
   return c.length === 8 ? `${c.slice(0, 4)}-${c.slice(4)}` : c
 }
 
-export function formatPrice(value) {
-  if (value === null || value === undefined || value === '') return ''
-  return new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP', maximumFractionDigits: 0 }).format(
-    Number(value),
-  )
-}
-
 export function formatDateTime(value) {
   if (!value) return ''
   return new Date(value).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })
