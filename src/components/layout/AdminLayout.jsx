@@ -6,6 +6,7 @@ const NAV = [
   { to: '/admin/guests', label: 'Guests' },
   { to: '/admin/godparents', label: 'Godparents' },
   { to: '/admin/photos', label: 'Photobooth' },
+  { to: '/admin/gallery', label: 'Gallery' },
   { to: '/admin/gifts', label: 'Gifts' },
   { to: '/admin/payments', label: 'Payments' },
   { to: '/admin/settings', label: 'Event settings' },

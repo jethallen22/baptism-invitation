@@ -36,6 +36,7 @@ export const router = createBrowserRouter([
               { path: 'guests', lazy: page(() => import('./pages/admin/GuestsPage'), 'GuestsPage') },
               { path: 'godparents', lazy: page(() => import('./pages/admin/GodparentsPage'), 'GodparentsPage') },
               { path: 'photos', lazy: page(() => import('./pages/admin/PhotosPage'), 'PhotosPage') },
+              { path: 'gallery', lazy: page(() => import('./pages/admin/GalleryAdminPage'), 'GalleryAdminPage') },
               { path: 'gifts', lazy: page(() => import('./pages/admin/GiftsAdminPage'), 'GiftsAdminPage') },
               { path: 'payments', lazy: page(() => import('./pages/admin/PaymentsPage'), 'PaymentsPage') },
               { path: 'settings', lazy: page(() => import('./pages/admin/SettingsPage'), 'SettingsPage') },

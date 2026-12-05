@@ -156,6 +156,15 @@ export const saveGift = (id, values) =>
 
 export const deleteGift = (id) => supabase.from('gift_items').delete().eq('id', id).then(check)
 
+// ── Celebrant gallery ──
+export const saveCelebrantPhoto = (id, values) =>
+  (id ? supabase.from('celebrant_photos').update(values).eq('id', id) : supabase.from('celebrant_photos').insert(values))
+    .select()
+    .single()
+    .then(check)
+
+export const deleteCelebrantPhoto = (id) => supabase.from('celebrant_photos').delete().eq('id', id).then(check)
+
 export const listAllPaymentOptions = () =>
   supabase.from('payment_options').select('*').order('sort_order').then(check)
 

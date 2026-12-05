@@ -7,6 +7,7 @@ import { useEventSettings } from '../../hooks/useEventSettings'
 import { useFontsReady } from '../../hooks/useFontsReady'
 import { useLenis } from '../../hooks/useLenis'
 import { ScrollTrigger } from '../../lib/gsap'
+import { CelebrantGallery } from './sections/CelebrantGallery'
 import { Celebration } from './sections/Celebration'
 import { Closing } from './sections/Closing'
 import { DayToRemember } from './sections/DayToRemember'
@@ -68,6 +69,7 @@ export function HomePage() {
         <DayToRemember event={event} />
         <InvitationPaths />
         <GiftPreview />
+        <CelebrantGallery event={event} />
         <Closing event={event} />
       </main>
       <div className="relative z-10">

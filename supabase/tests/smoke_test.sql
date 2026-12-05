@@ -18,12 +18,15 @@ do $$ begin
   exception when insufficient_privilege then raise notice 'ok: gift_contributions denied'; end;
   begin insert into public.gift_items(name) values ('x'); raise exception 'FAIL: anon insert gift';
   exception when insufficient_privilege then raise notice 'ok: gift insert denied'; end;
+  begin insert into public.celebrant_photos(image_url) values ('/x.jpg'); raise exception 'FAIL: anon insert celebrant photo';
+  exception when insufficient_privilege then raise notice 'ok: celebrant photo insert denied'; end;
 end $$;
 
 -- public reads
 select count(*) as events from public.event_settings;
 select count(*) as gifts from public.gift_items;
 select count(*) as payments from public.payment_options;
+select count(*) as celebrant_photos from public.celebrant_photos;
 
 -- lookups
 select (public.get_guest_invitation('NOPE-NOPE')) is null as invalid_code_null;
@@ -93,9 +96,18 @@ set role authenticated;
 select set_config('request.jwt.claim.sub', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', false);
 select count(*) as nonadmin_sees_invites from public.guest_invitations;
 select count(*) as nonadmin_admin_rows from public.admins;
+do $$ begin
+  insert into public.celebrant_photos(image_url) values ('/x.jpg'); raise exception 'FAIL: non-admin insert celebrant photo';
+  exception when insufficient_privilege then raise notice 'ok: non-admin celebrant photo insert denied';
+end $$;
 select set_config('request.jwt.claim.sub', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', false);
 select count(*) as admin_sees_invites from public.guest_invitations;
 insert into public.guest_invitations(guest_name) values ('Created by admin') returning length(token) as token_len, invitation_code;
 update public.event_settings set baby_name = 'Elias' returning updated_at > created_at as updated_at_bumped;
 select count(*) as admin_sees_all_photos from public.photobooth_photos;
+insert into public.celebrant_photos(image_url, caption) values ('https://x.supabase.co/a.jpg', 'First smile') returning caption as admin_added_celebrant_photo;
+do $$ begin
+  insert into public.celebrant_photos(image_url) values ('javascript:alert(1)'); raise exception 'FAIL: bad image_url accepted';
+  exception when check_violation then raise notice 'ok: bad celebrant image_url rejected';
+end $$;
 reset role;

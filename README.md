@@ -26,7 +26,8 @@ An invitation site for our son's baptism: a motion-led homepage, private guest a
    5. `supabase/migrations/0005_drop_dietary.sql`: removes the dietary restrictions field from RSVPs
    6. `supabase/migrations/0006_drop_gift_price.sql`: removes prices from gift items
    7. `supabase/migrations/0007_portrait_url.sql`: lets you upload the celebrant portrait in the admin
-   8. `supabase/seed.sql`: placeholder event details, sample gifts, payment placeholders, one sample guest and one sample godparent invitation
+   8. `supabase/migrations/0008_celebrant_photos.sql`: the homepage photo gallery, managed in Admin → Gallery
+   9. `supabase/seed.sql`: placeholder event details, sample gifts, payment placeholders, one sample guest and one sample godparent invitation
 3. **Create the admin account.** In **Authentication → Users → Add user**, enter your email and a strong password and tick *Auto confirm*. Then run this in the SQL Editor:
    ```sql
    insert into public.admins (user_id)
