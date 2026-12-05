@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1250">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A3530"/><stop offset="1" stop-color="#26384A"/></linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".36" r=".45"><stop offset="0" stop-color="#F3D9A8" stop-opacity=".75"/><stop offset=".35" stop-color="#E9DDC8" stop-opacity=".25"/><stop offset="1" stop-color="#E9DDC8" stop-opacity="0"/></radialGradient>
+    <linearGradient id="wax" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E9DDC8"/><stop offset=".5" stop-color="#FFFDF8"/><stop offset="1" stop-color="#D8C8B4"/></linearGradient>
+  </defs>
+  <rect width="1000" height="1250" fill="url(#bg)"/>
+  <rect width="1000" height="1250" fill="url(#glow)"/>
+  <rect x="455" y="520" width="90" height="620" rx="8" fill="url(#wax)"/>
+  <path d="M455 600h90M455 1060h90" stroke="#B89E74" stroke-width="2"/>
+  <path d="M490 760h20M500 750v40" stroke="#B89E74" stroke-width="3" stroke-linecap="round"/>
+  <path d="M500 520v-24" stroke="#37332F" stroke-width="3"/>
+  <path d="M500 380c22 40 34 66 34 86a34 34 0 0 1-68 0c0-20 12-46 34-86z" fill="#F7E3B8"/>
+  <path d="M500 430c10 18 15 30 15 39a15 15 0 0 1-30 0c0-9 5-21 15-39z" fill="#FFFDF8"/>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1250">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EEF1F2"/><stop offset=".45" stop-color="#C9D5DE"/><stop offset="1" stop-color="#8FA5B8"/></linearGradient>
+    <linearGradient id="ray" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFDF8" stop-opacity=".75"/><stop offset="1" stop-color="#FFFDF8" stop-opacity="0"/></linearGradient>
+  </defs>
+  <rect width="1000" height="1250" fill="url(#bg)"/>
+  <g fill="url(#ray)" opacity=".7"><path d="M430 0h60L380 900h-140z"/><path d="M540 0h40l120 900H600z"/><path d="M490 0h30l-10 800h-60z" opacity=".6"/></g>
+  <g fill="none" stroke="#FFFDF8" stroke-width="2" opacity=".75">
+    <ellipse cx="500" cy="900" rx="90" ry="20"/><ellipse cx="500" cy="900" rx="180" ry="40" opacity=".7"/><ellipse cx="500" cy="900" rx="290" ry="64" opacity=".5"/><ellipse cx="500" cy="900" rx="420" ry="92" opacity=".3"/>
+  </g>
+  <path d="M500 700c10 16 17 26 17 35a17 17 0 0 1-34 0c0-9 7-19 17-35z" fill="#FFFDF8" opacity=".9"/>
+</svg>
