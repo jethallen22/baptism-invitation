@@ -1,12 +1,11 @@
 // Canvas compositing for photobooth frames. All sizes are in output pixels.
+import { FRAME_SIZES } from '../constants/frameTemplates'
 
-const COLORS = { ivory: '#FAF8F3', paper: '#FFFDF9', navy: '#26384A', gold: '#B89E74', muted: '#6B655E', dusty: '#A9BBCB' }
+const COLORS = { paper: '#FFFDF9', navy: '#26384A', gold: '#B89E74', muted: '#6B655E' }
 
 export async function loadFrameFonts() {
   if (!document.fonts?.load) return
   await Promise.allSettled([
-    document.fonts.load('400 64px "Cormorant Garamond"'),
-    document.fonts.load('italic 400 64px "Cormorant Garamond"'),
     document.fonts.load('600 24px "Manrope"'),
     document.fonts.load('64px "Pinyon Script"'),
   ])
@@ -44,25 +43,6 @@ function text(ctx, value, x, y, { font, color, align = 'center', spacing = 0 }) 
   if ('letterSpacing' in ctx) ctx.letterSpacing = '0px'
 }
 
-function corners(ctx, x, y, w, h, color, inset = 28, len = 70) {
-  ctx.save()
-  ctx.strokeStyle = color
-  ctx.lineWidth = 2
-  ctx.beginPath()
-  for (const [cx, cy, dx, dy] of [
-    [x + inset, y + inset, 1, 1],
-    [x + w - inset, y + inset, -1, 1],
-    [x + inset, y + h - inset, 1, -1],
-    [x + w - inset, y + h - inset, -1, -1],
-  ]) {
-    ctx.moveTo(cx, cy + dy * len)
-    ctx.lineTo(cx, cy)
-    ctx.lineTo(cx + dx * len, cy)
-  }
-  ctx.stroke()
-  ctx.restore()
-}
-
 function droplet(ctx, cx, cy, size, color) {
   ctx.save()
   ctx.strokeStyle = color
@@ -79,70 +59,23 @@ function droplet(ctx, cx, cy, size, color) {
   ctx.restore()
 }
 
-const TEMPLATES = {
-  ivory: { width: 1200, height: 1640 },
-  polaroid: { width: 1200, height: 1480 },
-  water: { width: 1200, height: 1500 },
-}
-
-export function renderFramedPhoto(source, { template = 'ivory', babyName = '', dateText = '', overlay = true }) {
-  const { width, height } = TEMPLATES[template] ?? TEMPLATES.ivory
+// The Keepsake frame: an instant-photo card with a script caption.
+export function renderFramedPhoto(source, { size = '4:5', babyName = '', dateText = '', overlay = true }) {
+  const { width, height, caption } = FRAME_SIZES.find((f) => f.id === size) ?? FRAME_SIZES[0]
   const canvas = document.createElement('canvas')
   canvas.width = width
   canvas.height = height
   const ctx = canvas.getContext('2d')
+  const margin = 64
+  const photoBottom = height - caption
 
-  if (template === 'polaroid') {
-    ctx.fillStyle = COLORS.paper
-    ctx.fillRect(0, 0, width, height)
-    drawCover(ctx, source, 70, 70, 1060, 1060)
-    text(ctx, babyName, width / 2, 1290, { font: '110px "Pinyon Script", cursive', color: COLORS.navy })
-    text(ctx, dateText.toUpperCase(), width / 2, 1370, { font: '600 26px Manrope, sans-serif', color: COLORS.muted, spacing: 8 })
-    if (overlay) droplet(ctx, width - 120, 1300, 34, COLORS.gold)
-  } else if (template === 'water') {
-    drawCover(ctx, source, 0, 0, width, height)
-    const shade = ctx.createLinearGradient(0, height * 0.5, 0, height)
-    shade.addColorStop(0, 'rgba(38,56,74,0)')
-    shade.addColorStop(1, 'rgba(38,56,74,0.82)')
-    ctx.fillStyle = shade
-    ctx.fillRect(0, 0, width, height)
-    const light = ctx.createRadialGradient(width * 0.15, 0, 0, width * 0.15, 0, width * 0.9)
-    light.addColorStop(0, 'rgba(250,248,243,0.45)')
-    light.addColorStop(1, 'rgba(250,248,243,0)')
-    ctx.fillStyle = light
-    ctx.fillRect(0, 0, width, height)
-    if (overlay) {
-      ctx.save()
-      ctx.strokeStyle = 'rgba(250,248,243,0.35)'
-      ctx.lineWidth = 2
-      for (let r = 120; r <= 520; r += 100) {
-        ctx.beginPath()
-        ctx.ellipse(width - 80, height - 60, r, r * 0.32, 0, Math.PI, Math.PI * 2)
-        ctx.stroke()
-      }
-      ctx.restore()
-    }
-    text(ctx, babyName, 90, height - 170, { font: 'italic 400 120px "Cormorant Garamond", serif', color: COLORS.ivory, align: 'left' })
-    text(ctx, `BAPTISM · ${dateText.toUpperCase()}`, 96, height - 100, {
-      font: '600 26px Manrope, sans-serif',
-      color: 'rgba(250,248,243,0.85)',
-      align: 'left',
-      spacing: 7,
-    })
-  } else {
-    ctx.fillStyle = COLORS.ivory
-    ctx.fillRect(0, 0, width, height)
-    drawCover(ctx, source, 60, 60, 1080, 1350)
-    if (overlay) corners(ctx, 60, 60, 1080, 1350, 'rgba(250,248,243,0.9)')
-    ctx.fillStyle = COLORS.gold
-    ctx.fillRect(width / 2 - 60, 1452, 120, 2)
-    text(ctx, babyName, width / 2, 1540, { font: '400 76px "Cormorant Garamond", serif', color: COLORS.navy })
-    text(ctx, `BAPTISM · ${dateText.toUpperCase()}`, width / 2, 1592, {
-      font: '600 24px Manrope, sans-serif',
-      color: COLORS.muted,
-      spacing: 7,
-    })
-  }
+  ctx.fillStyle = COLORS.paper
+  ctx.fillRect(0, 0, width, height)
+  drawCover(ctx, source, margin, margin, width - margin * 2, photoBottom - margin)
+  text(ctx, 'THE HOLY BAPTISM OF', width / 2, photoBottom + 90, { font: '600 24px Manrope, sans-serif', color: COLORS.muted, spacing: 7 })
+  text(ctx, babyName, width / 2, photoBottom + 200, { font: '100px "Pinyon Script", cursive', color: COLORS.navy })
+  text(ctx, dateText.toUpperCase(), width / 2, photoBottom + 272, { font: '600 24px Manrope, sans-serif', color: COLORS.muted, spacing: 7 })
+  if (overlay) droplet(ctx, width - 108, photoBottom + 170, 30, COLORS.gold)
   return canvas
 }
 

@@ -112,9 +112,9 @@ export function Hero({ event, onExplore }) {
         >
           {event.baby_name}
         </h1>
-        <p data-hero-headline className="mt-1 max-w-xl font-serif text-[clamp(1.45rem,3.6vw,2.2rem)] italic leading-tight text-navy">
+        {/* <p data-hero-headline className="mt-1 max-w-xl font-serif text-[clamp(1.45rem,3.6vw,2.2rem)] italic leading-tight text-navy">
           A Beautiful Beginning, A Lifetime of Grace
-        </p>
+        </p> */}
         <span data-hero-rule aria-hidden="true" className="mt-6 block h-px w-24 bg-gold" />
         <p data-hero-fade className="mt-5 text-[0.78rem] font-semibold uppercase tracking-[0.26em] text-charcoal">
           {formatEventDate(event.baptism_date)}

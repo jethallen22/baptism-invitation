@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { PageShell } from '../../components/layout/PageShell'
 import { Spinner } from '../../components/ui/States'
-import { COUNTDOWN_OPTIONS, FRAME_TEMPLATES } from '../../constants/frameTemplates'
+import { COUNTDOWN_OPTIONS, FRAME_SIZES } from '../../constants/frameTemplates'
 import { canvasToBlob, captureVideoFrame, loadFrameFonts, renderFramedPhoto } from '../../helpers/drawFrame'
 import { friendlyError } from '../../helpers/errors'
 import { formatEventDate } from '../../helpers/format'
@@ -20,7 +20,7 @@ export function PhotoboothPage() {
   const [seconds, setSeconds] = useState(3)
   const [tick, setTick] = useState(0)
   const [flash, setFlash] = useState(0)
-  const [template, setTemplate] = useState('ivory')
+  const [size, setSize] = useState(FRAME_SIZES[0].id)
   const [overlay, setOverlay] = useState(true)
   const [guestName, setGuestName] = useState('')
   const [preview, setPreview] = useState(null)
@@ -40,10 +40,10 @@ export function PhotoboothPage() {
   // Re-render the framed preview whenever the frame options change.
   useEffect(() => {
     if (!rawRef.current || !['review', 'saving', 'saved'].includes(phase)) return
-    const canvas = renderFramedPhoto(rawRef.current, { template, babyName, dateText, overlay })
+    const canvas = renderFramedPhoto(rawRef.current, { size, babyName, dateText, overlay })
     framedRef.current = canvas
     setPreview(canvas.toDataURL('image/jpeg', 0.85))
-  }, [phase, template, overlay, babyName, dateText])
+  }, [phase, size, overlay, babyName, dateText])
 
   function capture() {
     rawRef.current = captureVideoFrame(camera.videoRef.current, camera.facingMode === 'user')
@@ -220,7 +220,7 @@ export function PhotoboothPage() {
                   </div>
                 </fieldset>
                 <p className="text-sm text-muted">
-                  Press the shutter, then gather everyone in. Choose your frame after the photo is taken.
+                  Press the shutter, then gather everyone in. Choose a size for your feed or story after the photo is taken.
                 </p>
               </>
             ) : phase === 'saved' ? (
@@ -236,21 +236,22 @@ export function PhotoboothPage() {
             ) : (
               <>
                 <fieldset>
-                  <legend className="field-label">Frame</legend>
-                  <div className="grid gap-2">
-                    {FRAME_TEMPLATES.map((f) => (
-                      <label
+                  <legend className="field-label">Size</legend>
+                  <div className="grid grid-cols-2 gap-2">
+                    {FRAME_SIZES.map((f) => (
+                      <button
                         key={f.id}
-                        className={`flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 transition-colors ${
-                          template === f.id ? 'border-navy bg-navy/[0.04]' : 'border-beige hover:border-dusty'
+                        type="button"
+                        aria-pressed={size === f.id}
+                        onClick={() => setSize(f.id)}
+                        disabled={phase === 'saving'}
+                        className={`min-h-14 rounded-xl border px-3 py-2 transition-colors ${
+                          size === f.id ? 'border-navy bg-navy text-ivory' : 'border-beige hover:border-navy'
                         }`}
                       >
-                        <input type="radio" name="frame" value={f.id} checked={template === f.id} onChange={() => setTemplate(f.id)} className="accent-navy" />
-                        <span>
-                          <span className="block font-serif text-xl text-navy">{f.label}</span>
-                          <span className="block text-xs text-muted">{f.description}</span>
-                        </span>
-                      </label>
+                        <span className="block font-serif text-2xl leading-none">{f.label}</span>
+                        <span className={`mt-1 block text-xs ${size === f.id ? 'text-ivory/75' : 'text-muted'}`}>{f.hint}</span>
+                      </button>
                     ))}
                   </div>
                 </fieldset>
